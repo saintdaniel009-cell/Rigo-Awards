@@ -306,7 +306,8 @@ footer{background:var(--ink);padding:34px 0;text-align:center;font-size:14px;opa
 const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/a/macros/rigohq.com/s/AKfycbw7j5FIOLbpgHtShky5RkJj_DZKaLLdO1tfpbkfcf1GS5_pCG20PLl04x1G_LLHPL1-/exec',          // paste your Apps Script web app URL here. Leave blank to preview in demo mode.
   ALLOWED_DOMAIN: 'rigohq.com',      // e.g. 'rigo.com' to accept only work emails. Leave blank for any email.
-  PER_PAGE: 20
+  PER_PAGE: 20,
+  CLOSES_AT: '2026-11-27T23:59:00+01:00'   // voting closes Fri 27 Nov, 11:59pm WAT
 };
 /* ========================================== */
 
@@ -314,6 +315,7 @@ const DATA = {"nominees":[{"id":"n01","name":"Tomilola Ayegbusi","role":"Team Le
 const DESCS = {"The Team Spirit Award": "Shows up for everyone. Shares the load, backs teammates and makes the whole team better.", "The Rising Star Award": "Newer to Rigo and already making a mark. The one to watch in 2027.", "The Innovator of the Year": "Turned a fresh idea into something real that changed how we work or what we ship.", "The Customer Hero Award": "Went the extra mile so a customer left happier than they came.", "The Problem Solver Award": "Hand them the knotty issue and it comes back fixed, usually before you ask.", "The Office Energy Award": "The laugh, the playlist, the vibe. Work is better when they walk in.", "The Best Communicator Award": "Clear, timely and easy to follow, whether in a meeting, a message or a memo."};
 const NOM = Object.fromEntries(DATA.nominees.map(n=>[n.id,n]));
 const DEMO = !CONFIG.SCRIPT_URL;
+const CLOSED = () => new Date() > new Date(CONFIG.CLOSES_AT);
 const ADMIN = new URLSearchParams(location.search).get('admin') || '';
 const $ = s=>document.querySelector(s);
 const store = {
@@ -372,7 +374,7 @@ function renderCats(){
     return `<button class="cat ${v?'done':''}" data-cat="${i}">${STAR}
       <div class="no">AWARD ${String(i+1).padStart(2,'0')}</div>
       <h3>${esc(c)}</h3><p>${esc(DESCS[c]||'')}</p>
-      <span class="go">${v?'✓ Voted'+(n?': '+esc(n.name.split(' ')[0]):''):'Vote now →'}</span></button>`;
+      <span class="go">${v?'✓ Voted'+(n?': '+esc(n.name.split(' ')[0]):''):(CLOSED()?'Voting closed':'Vote now →')}</span></button>`;
   }).join('');
   const vb=$('#voterBar');
   if(email){vb.style.display='inline-block';vb.innerHTML=`Voting as <b>${esc(email)}</b> · ${Object.keys(voted).length}/${DATA.cats.length} done <button id="switchUser">Not you?</button>`}
@@ -387,6 +389,7 @@ document.addEventListener('click',e=>{
 /* ---------- vote modal ---------- */
 let cur={cat:null,page:0,sel:null,list:DATA.nominees};
 function openCat(i){
+  if(CLOSED()){ toast('Voting closed on Friday, 27 November. Results are revealed on 9 December.'); return; }
   const cat=DATA.cats[i];
   if(!email){ pending=i; openEmail(); return; }
   cur={cat,page:0,sel:null,list:DATA.nominees};
@@ -441,7 +444,7 @@ function showDone(n,already){
   const idx=DATA.cats.indexOf(cur.cat), nextIdx=DATA.cats.findIndex(c=>!voted[c]);
   $('#mBody').innerHTML=`<div class="done-box">${n?face(n):''}
     <h4>${already?'Already voted':'Vote locked in!'}</h4>
-    <p>${n?`Your vote for <b>${esc(n.name)}</b> in ${esc(cur.cat)} is counted.`:'Your vote in this category is counted.'} Results go live when voting closes.</p>
+    <p>${n?`Your vote for <b>${esc(n.name)}</b> in ${esc(cur.cat)} is counted.`:'Your vote in this category is counted.'} Results are revealed on 9 December.</p>
     ${nextIdx>-1?`<button class="btn pink" id="nextCat"><span>Next: ${esc(DATA.cats[nextIdx])}</span><i>→</i></button>`:`<button class="btn light" data-close><span>All done. Thank you!</span><i>✓</i></button>`}
   </div>`;
   const nb=$('#nextCat'); if(nb) nb.onclick=()=>openCat(nextIdx);
@@ -468,7 +471,7 @@ async function loadBoard(){
   if(r.locked){
     $('#liveTag').innerHTML='';
     $('#board').innerHTML=`<div class="locked"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="30" fill="#F3C9EE" stroke="#14061F" stroke-width="4"/><path d="M20 28V20a12 12 0 0124 0v8" fill="none" stroke="#F3C9EE" stroke-width="6"/></svg>
-      <h3>Results are under wraps</h3><p>The leaderboard unlocks when voting closes. Winners are revealed at the end-of-year party.</p></div>`;
+      <h3>Results are under wraps</h3><p>Voting closes Friday, 27 November. Winners are revealed on 9 December.</p></div>`;
     return;
   }
   $('#liveTag').innerHTML = r.closed?'<span class="live" style="background:var(--p900)">Final results</span>':'<span class="live">Live · admin view</span>';
