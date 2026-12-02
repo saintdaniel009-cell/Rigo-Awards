@@ -317,15 +317,15 @@ const DESCS = {"The Team Spirit Award": "Shows up for everyone. Shares the load,
 const NOM = Object.fromEntries(DATA.nominees.map(n=>[n.id,n]));
 /* ---------- tie-breaker round ---------- */
 const RUNOFF = {
-  'The Innovator of the Year · Tie-breaker': ['n09','n02','n44','n40'],
-  'The Problem Solver Award · Tie-breaker': ['n12','n08']
+  'The Innovator of the Year: Tie-breaker': ['n09','n02','n44','n40'],
+  'The Problem Solver Award: Tie-breaker': ['n12','n08']
 };
 const ORIG_CATS = DATA.cats.slice();
 DATA.cats = Object.keys(RUNOFF);
 const BOARD_CATS = Object.keys(RUNOFF).concat(ORIG_CATS);
 Object.assign(DESCS, {
-  'The Innovator of the Year · Tie-breaker': 'Round one ended in a four-way tie. Pick one to break it.',
-  'The Problem Solver Award · Tie-breaker': 'Round one ended in a two-way tie. Pick one to break it.'
+  'The Innovator of the Year: Tie-breaker': 'Round one ended in a four-way tie. Pick one to break it.',
+  'The Problem Solver Award: Tie-breaker': 'Round one ended in a two-way tie. Pick one to break it.'
 });
 const listFor = c => RUNOFF[c] ? RUNOFF[c].map(id=>NOM[id]) : DATA.nominees;
 const DEMO = !CONFIG.SCRIPT_URL;
