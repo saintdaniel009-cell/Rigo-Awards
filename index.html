@@ -308,7 +308,7 @@ const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/a/macros/rigohq.com/s/AKfycbw7j5FIOLbpgHtShky5RkJj_DZKaLLdO1tfpbkfcf1GS5_pCG20PLl04x1G_LLHPL1-/exec',          // paste your Apps Script web app URL here. Leave blank to preview in demo mode.
   ALLOWED_DOMAIN: 'rigohq.com',      // e.g. 'rigo.com' to accept only work emails. Leave blank for any email.
   PER_PAGE: 20,
-  CLOSES_AT: '2026-12-03T12:00:00+01:00'   // tie-breaker closes Thu 3 Dec, 12pm WAT
+  CLOSES_AT: '2026-12-03T14:00:00+01:00'   // tie-breaker closes Thu 3 Dec, 2pm WAT
 };
 /* ========================================== */
 
@@ -403,7 +403,7 @@ document.addEventListener('click',e=>{
 /* ---------- vote modal ---------- */
 let cur={cat:null,page:0,sel:null,list:DATA.nominees};
 function openCat(i){
-  if(CLOSED()){ toast('The tie-breaker closed on 3 December at 12pm. Results are revealed on 9 December at 8pm.'); return; }
+  if(CLOSED()){ toast('The tie-breaker closed on 3 December at 2pm. Results are revealed on 9 December at 8pm.'); return; }
   const cat=DATA.cats[i];
   if(!email){ pending=i; openEmail(); return; }
   cur={cat,page:0,sel:null,list:listFor(cat)};
@@ -485,7 +485,7 @@ async function loadBoard(){
   if(r.locked){
     $('#liveTag').innerHTML='';
     $('#board').innerHTML=`<div class="locked"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="30" fill="#F3C9EE" stroke="#14061F" stroke-width="4"/><path d="M20 28V20a12 12 0 0124 0v8" fill="none" stroke="#F3C9EE" stroke-width="6"/></svg>
-      <h3>Results are under wraps</h3><p>The tie-breaker closes 3 December at 12pm. Winners are revealed on 9 December at 8pm.</p></div>`;
+      <h3>Results are under wraps</h3><p>The tie-breaker closes 3 December at 2pm. Winners are revealed on 9 December at 8pm.</p></div>`;
     return;
   }
   $('#liveTag').innerHTML = r.closed?'<span class="live" style="background:var(--p900)">Final results</span>':'<span class="live">Live · admin view</span>';
