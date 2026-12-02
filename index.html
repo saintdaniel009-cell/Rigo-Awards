@@ -450,7 +450,7 @@ $('#submit').onclick=async()=>{
     else if(r.error==='duplicate'){voted[cur.cat]=r.nominee||n.id;store.set('ra_voted',voted);renderCats();showDone(NOM[r.nominee],true);}
     else if(r.error==='closed'){toast('Voting has closed.');drawPage();}
     else if(r.error==='domain'){toast('Please use your work email.');drawPage();}
-    else {toast('Something went wrong. Try again.');drawPage();}
+    else {toast('Something went wrong ('+(r.error||'unknown')+'). Try again.');drawPage();}
   }catch(err){toast('Network issue. Check your connection and try again.');drawPage();}
 };
 function showDone(n,already){
