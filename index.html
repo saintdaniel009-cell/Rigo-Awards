@@ -252,7 +252,7 @@ footer{background:var(--ink);padding:34px 0;text-align:center;font-size:14px;opa
     <div class="sec-head">
       <h2>Pick a<br>Category</h2>
       <div>
-        <p>Vote once in each category. Voting closes at 11pm tonight.</p>
+        <p>Vote once in each category. Voting closes at 10pm tonight.</p>
         <div class="voter" id="voterBar" style="margin-top:12px;display:none"></div>
       </div>
     </div>
@@ -308,7 +308,7 @@ const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/a/macros/rigohq.com/s/AKfycbw7j5FIOLbpgHtShky5RkJj_DZKaLLdO1tfpbkfcf1GS5_pCG20PLl04x1G_LLHPL1-/exec',          // paste your Apps Script web app URL here. Leave blank to preview in demo mode.
   ALLOWED_DOMAIN: 'rigohq.com',      // e.g. 'rigo.com' to accept only work emails. Leave blank for any email.
   PER_PAGE: 20,
-  CLOSES_AT: '2026-12-09T23:00:00+01:00'   // best dressed closes tonight, 11pm WAT
+  CLOSES_AT: '2026-12-09T22:00:00+01:00'   // best dressed closes tonight, 10pm WAT
 };
 /* ========================================== */
 
@@ -405,7 +405,7 @@ document.addEventListener('click',e=>{
 /* ---------- vote modal ---------- */
 let cur={cat:null,page:0,sel:null,list:DATA.nominees};
 function openCat(i){
-  if(CLOSED()){ toast('Best dressed voting closed at 11pm.'); return; }
+  if(CLOSED()){ toast('Best dressed voting closed at 10pm.'); return; }
   const cat=DATA.cats[i];
   if(!email){ pending=i; openEmail(); return; }
   cur={cat,page:0,sel:null,list:listFor(cat)};
@@ -487,12 +487,12 @@ async function loadBoard(){
   if(r.locked){
     $('#liveTag').innerHTML='';
     $('#board').innerHTML=`<div class="locked"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="30" fill="#F3C9EE" stroke="#14061F" stroke-width="4"/><path d="M20 28V20a12 12 0 0124 0v8" fill="none" stroke="#F3C9EE" stroke-width="6"/></svg>
-      <h3>Results are under wraps</h3><p>Winners are revealed tonight at 8pm.</p></div>`;
+      <h3>Results are under wraps</h3><p>Winners are revealed tonight at 10pm.</p></div>`;
     return;
   }
   $('#liveTag').innerHTML = r.closed?'<span class="live" style="background:var(--p900)">Final results</span>':'<span class="live">Live · admin view</span>';
   $('#board').innerHTML=`<div class="board">${BOARD_CATS.map(c=>{
-    if((r.hidden||[]).includes(c)) return `<div class="bcard"><h3>${esc(c)}</h3><div class="tot">Results after voting closes at 11pm</div></div>`;
+    if((r.hidden||[]).includes(c)) return `<div class="bcard"><h3>${esc(c)}</h3><div class="tot">Results at 10pm</div></div>`;
     const counts=Object.entries(r.results[c]||{}).sort((a,b)=>b[1]-a[1]);
     const tot=counts.reduce((s,x)=>s+x[1],0), top=counts.slice(0,5);
     return `<div class="bcard"><h3>${esc(c)}</h3><div class="tot">${tot} vote${tot===1?'':'s'}</div>
