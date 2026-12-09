@@ -237,7 +237,7 @@ footer{background:var(--ink);padding:34px 0;text-align:center;font-size:14px;opa
   <div class="hero-inner">
     <div class="eyebrow">RIGO END OF YEAR AWARDS</div>
     <h1>Hype Your<br>People</h1>
-    <p class="sub">Two awards ended in a tie. Your vote breaks it.</p>
+    <p class="sub">Best dressed of the night. Your vote decides.</p>
     <div class="ctas">
       <a class="btn pink" href="#vote"><span>Cast Your Vote</span><i>→</i></a>
       <a class="btn dark" href="#results"><span>Results</span><i>→</i></a>
@@ -252,7 +252,7 @@ footer{background:var(--ink);padding:34px 0;text-align:center;font-size:14px;opa
     <div class="sec-head">
       <h2>Pick a<br>Category</h2>
       <div>
-        <p>Two awards ended in a tie. Vote once in each tie-breaker. Only the people who tied are on the ballot.</p>
+        <p>Vote once in each category. Voting closes at 11pm tonight.</p>
         <div class="voter" id="voterBar" style="margin-top:12px;display:none"></div>
       </div>
     </div>
@@ -308,7 +308,7 @@ const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/a/macros/rigohq.com/s/AKfycbw7j5FIOLbpgHtShky5RkJj_DZKaLLdO1tfpbkfcf1GS5_pCG20PLl04x1G_LLHPL1-/exec',          // paste your Apps Script web app URL here. Leave blank to preview in demo mode.
   ALLOWED_DOMAIN: 'rigohq.com',      // e.g. 'rigo.com' to accept only work emails. Leave blank for any email.
   PER_PAGE: 20,
-  CLOSES_AT: '2026-12-03T14:00:00+01:00'   // tie-breaker closes Thu 3 Dec, 2pm WAT
+  CLOSES_AT: '2026-12-09T23:00:00+01:00'   // best dressed closes tonight, 11pm WAT
 };
 /* ========================================== */
 
@@ -317,16 +317,18 @@ const DESCS = {"The Team Spirit Award": "Shows up for everyone. Shares the load,
 const NOM = Object.fromEntries(DATA.nominees.map(n=>[n.id,n]));
 /* ---------- tie-breaker round ---------- */
 const RUNOFF = {
-  'The Innovator of the Year: Tie-breaker': ['n09','n02','n44','n40'],
-  'The Problem Solver Award: Tie-breaker': ['n12','n08']
+  'Best Dressed Male': ['n02','n03','n05','n07','n08','n12','n13','n14','n15','n16','n20','n21','n23','n25','n27','n29','n32','n34','n35','n36','n37','n39','n40','n42','n43','n44','n45','n46','n47','n49','n50','n52','n55'],
+  'Best Dressed Female': ['n01','n04','n06','n09','n10','n11','n17','n18','n19','n22','n24','n26','n28','n30','n31','n33','n38','n41','n48','n51','n53','n54']
 };
+const TIEBREAK = ['The Innovator of the Year: Tie-breaker','The Problem Solver Award: Tie-breaker'];
 const ORIG_CATS = DATA.cats.slice();
 DATA.cats = Object.keys(RUNOFF);
-const BOARD_CATS = Object.keys(RUNOFF).concat(ORIG_CATS);
+const BOARD_CATS = Object.keys(RUNOFF).concat(TIEBREAK, ORIG_CATS);
 Object.assign(DESCS, {
-  'The Innovator of the Year: Tie-breaker': 'Round one ended in a four-way tie. Pick one to break it.',
-  'The Problem Solver Award: Tie-breaker': 'Round one ended in a two-way tie. Pick one to break it.'
+  'Best Dressed Male': 'Who wore it best tonight? Pick one.',
+  'Best Dressed Female': 'Who wore it best tonight? Pick one.'
 });
+const FEW = c => RUNOFF[c] && RUNOFF[c].length <= 8;
 const listFor = c => RUNOFF[c] ? RUNOFF[c].map(id=>NOM[id]) : DATA.nominees;
 const DEMO = !CONFIG.SCRIPT_URL;
 const CLOSED = () => new Date() > new Date(CONFIG.CLOSES_AT);
@@ -377,7 +379,7 @@ async function api(action, payload={}){
     h+=`<b style="left:${Math.random()*100}%;width:${w}px;height:${round?w:w*1.6}px;border-radius:${round?'50%':'0'};background:${cols[i%cols.length]};animation-duration:${6+Math.random()*7}s;animation-delay:${-Math.random()*12}s"></b>`;
   }
   $('#confetti').innerHTML=h;
-  const t=' TIE-BREAKER ROUND • YOUR VOTE DECIDES • RIGO AWARDS 2026 •';$('#mq').textContent=t.repeat(6);
+  const t=' BEST DRESSED • VOTE NOW • RIGO AWARDS 2026 •';$('#mq').textContent=t.repeat(6);
 })();
 
 /* ---------- categories ---------- */
@@ -403,7 +405,7 @@ document.addEventListener('click',e=>{
 /* ---------- vote modal ---------- */
 let cur={cat:null,page:0,sel:null,list:DATA.nominees};
 function openCat(i){
-  if(CLOSED()){ toast('The tie-breaker closed on 3 December at 2pm. Results are revealed on 9 December at 8pm.'); return; }
+  if(CLOSED()){ toast('Best dressed voting closed at 11pm.'); return; }
   const cat=DATA.cats[i];
   if(!email){ pending=i; openEmail(); return; }
   cur={cat,page:0,sel:null,list:listFor(cat)};
@@ -417,11 +419,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal()}));
 
 function drawPage(){
-  $('#mSearch').style.display=RUNOFF[cur.cat]?'none':'';$('#mFoot').style.display='';$('.pager').style.display=RUNOFF[cur.cat]?'none':'';
+  $('#mSearch').style.display=FEW(cur.cat)?'none':'';$('#mFoot').style.display='';$('.pager').style.display=FEW(cur.cat)?'none':'';
   const pages=Math.max(1,Math.ceil(cur.list.length/CONFIG.PER_PAGE));
   cur.page=Math.min(cur.page,pages-1);
   const slice=cur.list.slice(cur.page*CONFIG.PER_PAGE,(cur.page+1)*CONFIG.PER_PAGE);
-  $('#mBody').innerHTML = slice.length ? `<div class="pgrid ${RUNOFF[cur.cat]?'few':''}">${slice.map(n=>`
+  $('#mBody').innerHTML = slice.length ? `<div class="pgrid ${FEW(cur.cat)?'few':''}">${slice.map(n=>`
     <button class="nom ${cur.sel===n.id?'sel':''}" data-id="${n.id}">
       <div class="ph">${face(n)}</div><b>${esc(n.name)}</b><small>${esc(n.role||'Rigo')}</small>
     </button>`).join('')}</div>` : `<div class="empty">No one matches that search.</div>`;
@@ -458,7 +460,7 @@ function showDone(n,already){
   const idx=DATA.cats.indexOf(cur.cat), nextIdx=DATA.cats.findIndex(c=>!voted[c]);
   $('#mBody').innerHTML=`<div class="done-box">${n?face(n):''}
     <h4>${already?'Already voted':'Vote locked in!'}</h4>
-    <p>${n?`Your vote for <b>${esc(n.name)}</b> in ${esc(cur.cat)} is counted.`:'Your vote in this category is counted.'} Results are revealed on 9 December at 8pm.</p>
+    <p>${n?`Your vote for <b>${esc(n.name)}</b> in ${esc(cur.cat)} is counted.`:'Your vote in this category is counted.'} Winners are announced tonight.</p>
     ${nextIdx>-1?`<button class="btn pink" id="nextCat"><span>Next: ${esc(DATA.cats[nextIdx])}</span><i>→</i></button>`:`<button class="btn light" data-close><span>All done. Thank you!</span><i>✓</i></button>`}
   </div>`;
   const nb=$('#nextCat'); if(nb) nb.onclick=()=>openCat(nextIdx);
@@ -485,11 +487,12 @@ async function loadBoard(){
   if(r.locked){
     $('#liveTag').innerHTML='';
     $('#board').innerHTML=`<div class="locked"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="30" fill="#F3C9EE" stroke="#14061F" stroke-width="4"/><path d="M20 28V20a12 12 0 0124 0v8" fill="none" stroke="#F3C9EE" stroke-width="6"/></svg>
-      <h3>Results are under wraps</h3><p>The tie-breaker closes 3 December at 2pm. Winners are revealed on 9 December at 8pm.</p></div>`;
+      <h3>Results are under wraps</h3><p>Winners are revealed tonight at 8pm.</p></div>`;
     return;
   }
   $('#liveTag').innerHTML = r.closed?'<span class="live" style="background:var(--p900)">Final results</span>':'<span class="live">Live · admin view</span>';
   $('#board').innerHTML=`<div class="board">${BOARD_CATS.map(c=>{
+    if((r.hidden||[]).includes(c)) return `<div class="bcard"><h3>${esc(c)}</h3><div class="tot">Results after voting closes at 11pm</div></div>`;
     const counts=Object.entries(r.results[c]||{}).sort((a,b)=>b[1]-a[1]);
     const tot=counts.reduce((s,x)=>s+x[1],0), top=counts.slice(0,5);
     return `<div class="bcard"><h3>${esc(c)}</h3><div class="tot">${tot} vote${tot===1?'':'s'}</div>
